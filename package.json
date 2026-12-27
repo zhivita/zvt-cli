@@ -1,0 +1,29 @@
+{
+  "name": "@zhivita/cli",
+  "version": "1.0.1",
+  "description": "ZhiVita Voice Agent 本地一体 CLI（zvt / zhivita），面向桌面 AI Agent 宿主提供安全系统凭据库授权、语音 Agent 构建调优、60 秒免登打开控制台与免短信真机体验通话能力。",
+  "type": "module",
+  "bin": {
+    "zvt": "./bin/zvt.mjs",
+    "zhivita": "./bin/zvt.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "keywords": [
+    "zhivita",
+    "zvt",
+    "voice-agent",
+    "mcp",
+    "cli"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "Apache-2.0"
+}

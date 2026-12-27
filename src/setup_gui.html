@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>绑定 ZhiVita 账号</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --err-bg: #fef2f2;
+      --err-text: #b91c1c;
+      --err-border: #fecaca;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 580px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 30px 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    }
+    .header { margin-bottom: 20px; }
+    .header h1 { font-size: 22px; margin: 0 0 8px; font-weight: 700; }
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .value-box {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #1e40af;
+      margin-bottom: 20px;
+    }
+    .guide {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 22px;
+    }
+    .guide-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .guide-title a {
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .guide-title a:hover { text-decoration: underline; }
+    .guide ol {
+      margin: 0 0 14px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      color: #374151;
+    }
+    .guide li { margin: 5px 0; }
+    .thumbs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .thumb {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .thumb:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+    }
+    .thumb svg { display: block; width: 100%; height: auto; }
+    .thumb-cap {
+      padding: 7px 10px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #f3f4f6;
+    }
+    .thumb-cap span { color: var(--primary); font-weight: 500; }
+
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .input-row { display: flex; gap: 8px; }
+    input[type="password"], input[type="text"] {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary {
+      width: 100%;
+      margin-top: 14px;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .err-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+    }
+    .err-banner.show { display: block; }
+
+    .done-view { display: none; text-align: center; padding: 10px 4px 4px; }
+    .done-view.show { display: block; }
+    .done-icon {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok);
+      font-size: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .done-view h2 { margin: 0 0 8px; font-size: 22px; }
+    .done-desc { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
+    .account-card {
+      text-align: left;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .account-card span { display: block; font-size: 12px; color: var(--muted); }
+    .next-step {
+      text-align: left;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 12px;
+      padding: 16px;
+      color: #065f46;
+      font-size: 14px;
+    }
+    .next-step strong { display: block; margin-bottom: 6px; font-size: 14.5px; }
+    .copy-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .reply-pill {
+      flex: 1;
+      background: #fff;
+      border: 1px solid var(--ok-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .btn.ok-btn {
+      height: 38px;
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+      font-size: 13px;
+      padding: 0 14px;
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.78);
+      padding: 28px;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lightbox.show { display: flex; }
+    .lightbox-box {
+      max-width: 900px;
+      width: 94vw;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .lightbox-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .lightbox-close {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 4px 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .lightbox-body { padding: 16px; background: #f8fafc; }
+    .lightbox-body svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+    @media (max-width: 560px) { .thumbs, .account-card { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div id="setup-view">
+        <div class="header">
+          <h1>绑定你的 ZhiVita 账号</h1>
+          <p class="subtitle">绑定一次即可长期免登使用，无需每次重新授权。</p>
+        </div>
+
+        <div class="value-box">
+          <strong>完成绑定后，AI 助手将直接为你搞定：</strong>
+          帮你搭建和修改语音 Agent、一键打开详情页、直接拨打你的手机号试听效果，并自动查看通话记录。
+        </div>
+
+        <div class="guide">
+          <div class="guide-title">
+            <span>获取专属密钥（只需 2 步）</span>
+            <a id="console-link" href="__ZVT_CONSOLE_KEYS_URL__" target="_blank" rel="noopener">前往 ZhiVita 控制台 →</a>
+          </div>
+          <ol>
+            <li>登录控制台（未注册可直接手机号/微信注册），进入左侧 <strong>开放平台 → API KEY</strong>，点击右上角 <strong>新建 API Key</strong>。</li>
+            <li>选中本人账号创建后，在弹窗里点击 <strong>一键复制</strong>，粘贴到下方输入框即可。</li>
+          </ol>
+
+          <div class="thumbs">
+            <div class="thumb" onclick="openLightbox('svg-step1', '步骤 1：进入「开放平台 → API KEY」，点击右上角「新建 API Key」')">
+              <div id="svg-step1">
+                <svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="420" height="240" fill="#f8fafc" rx="8"/>
+                  <rect x="0" y="0" width="112" height="240" fill="#ffffff"/>
+                  <line x1="112" y1="0" x2="112" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+                  <text x="16" y="26" font-size="11" font-weight="700" fill="#111827">ZhiVita</text>
+                  <rect x="10" y="40" width="92" height="20" rx="5" fill="#f3f4f6"/>
+                  <text x="18" y="54" font-size="9" fill="#6b7280">AI 工作台</text>
+                  <text x="18" y="76" font-size="9" fill="#6b7280">语音 Agent</text>
+                  <text x="18" y="96" font-size="9" fill="#6b7280">呼叫任务</text>
+                  <text x="18" y="122" font-size="8" font-weight="600" fill="#9ca3af">开放平台</text>
+                  <rect x="10" y="130" width="92" height="24" rx="6" fill="#eff6ff"/>
+                  <text x="20" y="145" font-size="9.5" font-weight="700" fill="#2563eb">API KEY</text>
+                  <text x="20" y="168" font-size="9" fill="#6b7280">事件回调</text>
+
+                  <text x="128" y="30" font-size="12" font-weight="700" fill="#111827">API Key for Agent</text>
+                  <rect x="128" y="42" width="276" height="176" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+                  <rect x="304" y="52" width="88" height="26" rx="6" fill="#2563eb"/>
+                  <text x="316" y="68" font-size="9.5" font-weight="600" fill="#ffffff">+ 新建 API Key</text>
+                  <rect x="140" y="90" width="252" height="18" rx="4" fill="#f9fafb"/>
+                  <text x="148" y="102" font-size="8.5" fill="#6b7280">绑定成员</text>
+                  <text x="225" y="102" font-size="8.5" fill="#6b7280">密钥前缀</text>
+                  <text x="320" y="102" font-size="8.5" fill="#6b7280">状态</text>
+                  <line x1="140" y1="126" x2="392" y2="126" stroke="#f3f4f6"/>
+                  <rect x="148" y="114" width="42" height="8" rx="3" fill="#e5e7eb"/>
+                  <rect x="225" y="114" width="62" height="8" rx="3" fill="#e5e7eb"/>
+                  <rect x="320" y="114" width="32" height="8" rx="3" fill="#d1fae5"/>
+
+                  <rect x="6" y="126" width="100" height="32" rx="8" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                  <circle cx="106" cy="126" r="9" fill="#ef4444"/>
+                  <text x="103" y="130" font-size="10" font-weight="700" fill="#ffffff">1</text>
+
+                  <rect x="300" y="48" width="96" height="34" rx="8" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                  <path d="M 248 65 L 292 65" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+                  <polygon points="298,65 288,59 288,71" fill="#ef4444"/>
+                  <circle cx="240" cy="65" r="9" fill="#ef4444"/>
+                  <text x="237" y="69" font-size="10" font-weight="700" fill="#ffffff">2</text>
+                </svg>
+              </div>
+              <div class="thumb-cap">图 1：找到「新建 API Key」<span>点击放大</span></div>
+            </div>
+
+            <div class="thumb" onclick="openLightbox('svg-step2', '步骤 2：选中本人账号创建后，点击弹窗中的「一键复制」')">
+              <div id="svg-step2">
+                <svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="420" height="240" fill="#e2e8f0" rx="8"/>
+                  <rect x="52" y="24" width="316" height="192" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+                  <text x="72" y="52" font-size="12" font-weight="700" fill="#111827">API Key 创建成功</text>
+                  <text x="72" y="72" font-size="9" fill="#6b7280">已绑定账号：张三（仅展示一次，请立即复制保存）</text>
+
+                  <rect x="72" y="92" width="276" height="36" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+                  <text x="84" y="114" font-size="10.5" font-family="monospace" fill="#111827">zv_live_a9f3c2••••••••8e1d</text>
+
+                  <rect x="268" y="97" width="74" height="26" rx="6" fill="#2563eb"/>
+                  <text x="282" y="114" font-size="9.5" font-weight="600" fill="#ffffff">一键复制</text>
+
+                  <rect x="278" y="172" width="70" height="26" rx="6" fill="#f3f4f6"/>
+                  <text x="296" y="189" font-size="9.5" fill="#374151">我已保存</text>
+
+                  <rect x="264" y="93" width="82" height="34" rx="8" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+                  <path d="M 305 162 L 305 135" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+                  <polygon points="305,129 299,139 311,139" fill="#ef4444"/>
+                  <rect x="220" y="156" width="140" height="20" rx="10" fill="#ef4444"/>
+                  <text x="234" y="170" font-size="9.5" font-weight="700" fill="#ffffff">点此复制，粘贴到下方</text>
+                </svg>
+              </div>
+              <div class="thumb-cap">图 2：复制专属密钥<span>点击放大</span></div>
+            </div>
+          </div>
+        </div>
+
+        <label for="api-key">粘贴你的专属密钥</label>
+        <div class="input-row">
+          <input id="api-key" type="password" placeholder="粘贴复制好的 API Key" autocomplete="off" spellcheck="false" />
+          <button type="button" class="btn" id="toggle-btn" onclick="toggleEye()">显示</button>
+        </div>
+
+        <button type="button" class="btn primary" id="submit-btn" onclick="submitKey()">确认绑定</button>
+        <div id="err-banner" class="err-banner"></div>
+      </div>
+
+      <div id="done-view" class="done-view">
+        <div class="done-icon">✓</div>
+        <h2>绑定完成，已准备就绪</h2>
+        <p class="done-desc">你的专属账号已完成授权，之后无需重复绑定即可直接搭建与试听语音 Agent。</p>
+
+        <div class="account-card">
+          <div><span>绑定账号</span><strong id="done-user">-</strong></div>
+          <div><span>所属企业</span><strong id="done-tenant">-</strong></div>
+          <div><span>体验通话手机号</span><strong id="done-phone">-</strong></div>
+          <div><span>已保存密钥</span><strong id="done-key">-</strong></div>
+        </div>
+
+        <div class="next-step">
+          <strong>下一步：回到对话告诉助手即可继续</strong>
+          <div>现在可以直接关闭此页面，回到刚才的 AI 对话窗口发送下方消息，助手会自动确认授权并带你开始搭建语音 Agent：</div>
+          <div class="copy-row">
+            <div class="reply-pill" id="reply-text">我已经配置好了</div>
+            <button type="button" class="btn ok-btn" id="copy-reply-btn" onclick="copyReply()">一键复制</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-box" onclick="event.stopPropagation()">
+      <div class="lightbox-head">
+        <span id="lightbox-title">操作示意图</span>
+        <button type="button" class="lightbox-close" onclick="closeLightbox()">关闭</button>
+      </div>
+      <div id="lightbox-body" class="lightbox-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const CSRF_TOKEN = "__ZVT_CSRF_TOKEN__";
+    const IS_LIVE_SERVER = CSRF_TOKEN !== "__" + "ZVT_CSRF_TOKEN" + "__";
+
+    const keyInput = document.getElementById("api-key");
+    const submitBtn = document.getElementById("submit-btn");
+    const errBanner = document.getElementById("err-banner");
+
+    if (!IS_LIVE_SERVER) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "请让 AI 助手为你打开授权页面后绑定";
+      showErr("当前为静态预览页。请在对话中同意 AI 助手为你打开授权页面，再粘贴密钥点击绑定即可自动完成。");
+    }
+
+    function toggleEye() {
+      const btn = document.getElementById("toggle-btn");
+      if (keyInput.type === "password") {
+        keyInput.type = "text";
+        btn.textContent = "隐藏";
+      } else {
+        keyInput.type = "password";
+        btn.textContent = "显示";
+      }
+    }
+
+    function showErr(msg) {
+      errBanner.className = "err-banner show";
+      errBanner.textContent = msg;
+    }
+
+    function openLightbox(sourceId, title) {
+      document.getElementById("lightbox-title").textContent = title;
+      document.getElementById("lightbox-body").innerHTML = document.getElementById(sourceId).innerHTML;
+      document.getElementById("lightbox").classList.add("show");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("show");
+    }
+
+    function copyReply() {
+      const text = document.getElementById("reply-text").textContent;
+      const btn = document.getElementById("copy-reply-btn");
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "已复制";
+          setTimeout(() => { btn.textContent = "一键复制"; }, 2000);
+        });
+      }
+    }
+
+    async function submitKey() {
+      const key = keyInput.value.trim();
+      if (!key) {
+        showErr("请先粘贴你复制的 API Key。");
+        keyInput.focus();
+        return;
+      }
+      errBanner.className = "err-banner";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "正在验证并保存...";
+      try {
+        const resp = await fetch("/api/local-setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-ZVT-Setup-Token": CSRF_TOKEN },
+          body: JSON.stringify({ api_key: key })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          const msg = (data.error && data.error.message) || data.message || "密钥无效或暂时无法连接，请核对后重试。";
+          showErr(msg);
+          submitBtn.disabled = false;
+          submitBtn.textContent = "重新验证并绑定";
+          return;
+        }
+        keyInput.value = "";
+        document.getElementById("done-user").textContent = data.user_name || data.user_id || "当前子账号";
+        document.getElementById("done-tenant").textContent = data.tenant_id || "已绑定企业";
+        document.getElementById("done-phone").textContent = data.masked_phone || "已绑定账号手机号";
+        document.getElementById("done-key").textContent = data.key_prefix || "已安全保存";
+        document.getElementById("setup-view").style.display = "none";
+        document.getElementById("done-view").classList.add("show");
+      } catch (err) {
+        showErr("保存失败，请回到对话让助手重新打开授权页面。");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "重新验证并绑定";
+      }
+    }
+  </script>
+</body>
+</html>
