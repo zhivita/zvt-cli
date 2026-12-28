@@ -55,7 +55,7 @@ function printUsage() {
   agent result --session-id <id> [--turn-id <tid>]
   agent turns --session-id <id> [--limit 10]  按时间倒序查询会话最近轮次历史（只读）
 
-  open-link [--bot-id <id>] [--tab <tab>] [--redirect <path>]
+  open-link [--bot-id <id>] [--tab <tab>] [--session-id <id>] [--redirect <path>]
   trial-call --bot-id <id>            按最新 snapshot 自动校验合成音频并直呼绑定手机号
   call-record --call-id <id> [--bot-id <id>] [--wait] [--timeout 120]
 
@@ -405,7 +405,7 @@ async function handleAgent(args, compact) {
 }
 
 async function handleOpenLink(args, compact) {
-  const parsed = parseFlags(args, { strings: ['bot-id', 'tab', 'redirect'] });
+  const parsed = parseFlags(args, { strings: ['bot-id', 'tab', 'session-id', 'redirect'] });
   if (parsed.error) return emitError('USAGE_ERROR', parsed.error, EXIT_USAGE, compact);
 
   const { key, rc } = requireAPIKey(compact);
@@ -414,6 +414,7 @@ async function handleOpenLink(args, compact) {
   const toolArgs = {};
   if (parsed.values['bot-id']) toolArgs.bot_id = parsed.values['bot-id'].trim();
   if (parsed.values.tab) toolArgs.tab = parsed.values.tab.trim();
+  if (parsed.values['session-id']) toolArgs.session_id = parsed.values['session-id'].trim();
   if (parsed.values.redirect) toolArgs.redirect = parsed.values.redirect.trim();
 
   const res = await callMCPTool('zvt_open_link', toolArgs, key, `link-${randomUUID()}`, 20_000);
