@@ -173,7 +173,7 @@ export async function runGUILogin({ port = 0, noBrowser = false, timeoutSec = 30
   const htmlTemplate = readFileSync(setupHtmlUrl, 'utf8');
   const htmlPage = htmlTemplate
     .replaceAll('__ZVT_CSRF_TOKEN__', csrfToken)
-    .replaceAll('__ZVT_CONSOLE_KEYS_URL__', `${consoleOrigin.replace(/\/+$/, '')}/open-platform/api-keys`);
+    .replaceAll('__ZVT_CONSOLE_KEYS_URL__', `${consoleOrigin.replace(/\/+$/, '')}/console/open-platform/api-keys`);
 
   let finalResult = null;
   let finalRC = EXIT_TIMEOUT;
